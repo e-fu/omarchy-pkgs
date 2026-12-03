@@ -75,6 +75,19 @@ download.
 
 ## Source
 
-The pin is a commit on the `v2` branch. Bump it as the lanes merge there.
+The pin is the `aurora-nightly-20261128` tag of speakerguardd `main`
+(`5bd2d652`). Newer `main` (from `4e690a85`, 2026-11-28) makes v2 the only
+speaker stack: `speakerguardd-gate legacy` always answers no and `--revert`
+is removed, so with the gate drop-ins above it would silence the older
+daemons on every Mac that installs this package. Move past it only together
+with a decision to retire speakersafetyd and speakerguardd 0.1.
+
+Open gap: Aurora's distributions require their PipeWire build
+(`pipewire-speaker-graph>=2`, patches 1006, 1007, 1008 and 1010: the volume
+applied once on the voicing control after repeated volume or mute updates,
+and recovery of a start the kernel refused). Omarchy ships stock PipeWire.
+How v2 behaves without those patches is not established; settle it with the
+speakerguardd maintainers before audible use.
+
 `aurora-speaker-tuning` is based on aurora-audio-dsp by saku (MIT); its
 notice is installed with the licence.

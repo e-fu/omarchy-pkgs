@@ -4,10 +4,16 @@
 # aurora-speaker-upgrade switches the Mac. See README.md.
 pkgbase=speakerguardd-v2
 pkgname=('speakerguardd-v2')
-pkgver=1.0.0alpha.1
+pkgver=1.0.0alpha.2
 pkgrel=1
-# The pin below is the one place to move (with the first sha256sums entry).
-_commit=dda9784b09bc5e1adf2af73bd79e2bdc67bdc474
+# Pin: tag aurora-nightly-20261128 (speakerguardd main 5bd2d652, after
+# v1.0.0-alpha.2). It carries speakerguardd#168 (J614s: initialise and verify
+# all twelve V/I sense switches before any grant; dda9784b predates it) and
+# the per-AID playback-row gate, and is the last tagged tree before
+# speakerguardd 4e690a85 removed the legacy gate and --revert, which this
+# opt-in package still relies on. The one place to move (with the first
+# sha256sums entry, and aurora-speaker-upgrade's _commit).
+_commit=5bd2d652a0ae11eebd54ad724e200d21b2d6b4a3
 _src=speakerguardd-$_commit
 pkgdesc='In-graph speaker protection for Apple Silicon Macs (speakerguardd 1.0, preview: not yet a full macOS match; the legacy protection stays the default)'
 arch=('aarch64')
@@ -17,14 +23,20 @@ url='https://github.com/aurora-silicon/speakerguardd'
 license=('MIT')
 makedepends=('rust' 'cargo' 'python')
 source=("$pkgbase-$_commit.tar.gz::https://codeload.github.com/aurora-silicon/speakerguardd/tar.gz/$_commit"
-        README.md)
-sha256sums=('69604fab1b3d3642f8eac71dda27d9ccd006026ca3e15a53a539eef96f9b85f0'
-            '4f8114220e567ff577cdd55d8086180b9376544acacad7087e1becedb2fb7d2c')
+        README.md
+        selfcheck-test-off-host-card.patch)
+sha256sums=('61dab2ce4a341ef809485f508dbce2daff3dc4422b438f9c8af87b432ee8df86'
+            '41f4aab06c1f561bf828a0764eecd894d35d66affb8f1646a5e796d12d4c7b66'
+            'f89829ec701772be0b6129dea2448e5f2a3b96a6c10283c877bb9a4772df7c19')
 # The crates this package ships; the rig and benchmark crates stay out.
 _crates=(-p sgv2-core -p sgv2-lv2 -p sgv2-supervisor -p aurora-speaker-tuning)
 
 prepare() {
   cd "$_src"
+  # Test only: speakerguardd#302 (f6edb61c, merged after the pin) keeps one
+  # self-check test off the build host's own speaker card, so check() passes
+  # when the package is built on a Mac whose speaker card is bound.
+  patch -Np1 --fuzz=0 --no-backup-if-mismatch < "$srcdir/selfcheck-test-off-host-card.patch"
   # The upstream units, under their own names, with the programs where this
   # package installs them. Provisioning and the self-check are hard
   # prerequisites of the supervisor, and every system unit carries the gate:
@@ -92,6 +104,7 @@ check() {
   python -I packaging/session/test_provision.py
   python -I packaging/session/test_wiring.py
   python -I packaging/session/test_verify.py
+  python -I packaging/session/test_session.py
 }
 
 package_speakerguardd-v2() {

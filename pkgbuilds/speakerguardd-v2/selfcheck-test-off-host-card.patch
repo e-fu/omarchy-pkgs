@@ -1,0 +1,25 @@
+From f6edb61ce28963ca5739e4c77aed817f14b3f2ee Mon Sep 17 00:00:00 2001
+From: drew <me@andrinoff.com>
+Date: Sat, 28 Nov 2026 16:53:20 +0400
+Subject: [PATCH] test: keep self-check test off the host card
+
+Signed-off-by: drew <me@andrinoff.com>
+---
+ packaging/session/test_provision.py | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/packaging/session/test_provision.py b/packaging/session/test_provision.py
+index eb03c74..7b68358 100644
+--- a/packaging/session/test_provision.py
++++ b/packaging/session/test_provision.py
+@@ -1642,6 +1642,7 @@ class Gate(Base):
+                 mock.patch.object(sc, "lv2_shadows", return_value=[]), \
+                 mock.patch.object(sc, "blob_rate", return_value=w["rate"]), \
+                 mock.patch.object(sc, "find_card", return_value=(0, desc["card"])), \
++                mock.patch.object(sc.wiring, "live_card", return_value=None), \
+                 mock.patch.object(sc, "pcm_ids", return_value={("Secondary", "p"): 1}) as pcm:
+             self.assertEqual(sc.cmd_run(args), 0)
+             self.assertEqual(pcm.call_count, 1)
+-- 
+2.56.1
+
